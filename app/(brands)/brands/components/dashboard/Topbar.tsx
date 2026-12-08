@@ -129,9 +129,9 @@ export function DashboardTopbar({
                 <p className="truncate text-[11px] text-ink-faint">{what}</p>
               </div>
               {/* The same sign-out as the rail's: it clears this browser's work. */}
-              <a href="/" onClick={() => resetAll()} className="mt-1 block rounded-[12px] px-3 py-2 text-body font-medium text-danger transition hover:bg-danger/[0.06]">
+              <Link href="/" onClick={() => resetAll()} className="mt-1 block rounded-[12px] px-3 py-2 text-body font-medium text-danger transition hover:bg-danger/[0.06]">
                 {t("dash.signOut")}
-              </a>
+              </Link>
             </div>
           )}
         </div>

@@ -122,7 +122,7 @@ export function GetStartedForm({ onVerified }: { onVerified: (email: string, web
     return (
       <div className="animate-fade-in">
         <Wordmark size="lg" />
-        <h1 className="mt-6 text-[24px] font-semibold tracking-[-0.03em] text-ink">Let&apos;s get started</h1>
+        <h1 className="mt-6 text-[24px] font-semibold tracking-[-0.03em] text-ink">Sign in to your dashboard</h1>
         <p className="mt-1.5 text-body text-ink-soft">Your store and your work email. HeyMoon emails a code to confirm it is you.</p>
 
         <form onSubmit={(e) => { e.preventDefault(); sendCode(); }} noValidate className="mt-6">
