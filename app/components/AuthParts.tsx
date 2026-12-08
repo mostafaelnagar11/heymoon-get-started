@@ -154,7 +154,7 @@ export function ShowcasePanel() {
       {/* Tagline — bottom left. */}
       <div className="absolute bottom-16 left-8">
         <h2 className="text-[38px] font-semibold leading-[1.2] tracking-tight text-[#12151B]">
-          Your creator campaigns, run<br />with HeyMoon.
+          Your creator campaigns,<br />run with HeyMoon.
         </h2>
         <p className="mt-3 text-[17px] leading-snug text-[#5B5F6B]">
           Plan, launch and follow every campaign in one place.
