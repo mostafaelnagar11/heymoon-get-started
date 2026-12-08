@@ -1,0 +1,628 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  background: #f0eeff;
+  color: #111110;
+  -webkit-font-smoothing: antialiased;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+input:focus, button:focus { outline: none; }
+button { font: inherit; cursor: pointer; }
+input  { font: inherit; }
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes float-a {
+  0%,100% { transform: rotate(-6deg) translateY(0px); }
+  50%      { transform: rotate(-6deg) translateY(-12px); }
+}
+@keyframes float-b {
+  0%,100% { transform: rotate(5deg) translateY(0px); }
+  50%      { transform: rotate(5deg) translateY(-10px); }
+}
+@keyframes float-c {
+  0%,100% { transform: rotate(-3deg) translateY(0px); }
+  50%      { transform: rotate(-3deg) translateY(-14px); }
+}
+@keyframes float-d {
+  0%,100% { transform: rotate(7deg) translateY(0px); }
+  50%      { transform: rotate(7deg) translateY(-8px); }
+}
+@keyframes float-e {
+  0%,100% { transform: rotate(-5deg) translateY(0px); }
+  50%      { transform: rotate(-5deg) translateY(-10px); }
+}
+@keyframes float-f {
+  0%,100% { transform: rotate(4deg) translateY(0px); }
+  50%      { transform: rotate(4deg) translateY(-9px); }
+}
+@keyframes live-pulse {
+  0%,100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+
+.animate-fade-in       { animation: fade-in 0.3s ease both; }
+.animate-slide-down    { animation: slide-down 0.22s ease both; }
+.animate-slide-in-right { animation: slide-in-right 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.animate-float-a    { animation: float-a 6s   ease-in-out infinite; }
+.animate-float-b    { animation: float-b 7.5s ease-in-out infinite; }
+.animate-float-c    { animation: float-c 8s   ease-in-out infinite; }
+.animate-float-d    { animation: float-d 5.5s ease-in-out infinite; }
+.animate-float-e    { animation: float-e 7s   ease-in-out infinite; }
+.animate-float-f    { animation: float-f 6.5s ease-in-out infinite; }
+.animate-live       { animation: live-pulse 1.4s ease-in-out infinite; }
+
+/* Range sliders */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  background: #e5e7eb;
+  height: 8px;
+  border-radius: 9999px;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 22px;
+  width: 22px;
+  border-radius: 50%;
+  background: #4D2FB0;
+  margin-top: -7px;
+  box-shadow: 0 2px 8px rgba(77,47,176,0.35);
+}
+input[type="range"]::-moz-range-track {
+  background: #e5e7eb;
+  height: 8px;
+  border-radius: 9999px;
+}
+input[type="range"]::-moz-range-thumb {
+  height: 22px;
+  width: 22px;
+  border-radius: 50%;
+  background: #4D2FB0;
+  border: none;
+  box-shadow: 0 2px 8px rgba(77,47,176,0.35);
+}
+
+/* Compact sliders (the chat calculator): the input's own background is a
+   brand-to-quiet gradient that shows the filled portion of the track, so the
+   painted track goes transparent and the thumb becomes a white dot with a
+   brand ring — reads as "grab me" against the fill. Scoped so the manual
+   wizard's sliders keep the solid-purple thumb above. */
+input[type="range"].range-fill::-webkit-slider-runnable-track {
+  background: transparent;
+}
+input[type="range"].range-fill::-webkit-slider-thumb {
+  height: 18px;
+  width: 18px;
+  background: #fff;
+  border: 3px solid #4D2FB0;
+  margin-top: -5px;
+  box-shadow: 0 1px 4px rgba(16,12,40,0.3);
+}
+input[type="range"].range-fill::-moz-range-track {
+  background: transparent;
+}
+input[type="range"].range-fill::-moz-range-thumb {
+  height: 18px;
+  width: 18px;
+  background: #fff;
+  border: 3px solid #4D2FB0;
+  box-shadow: 0 1px 4px rgba(16,12,40,0.3);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Welcome celebration overlay (wc-)
+   Base states are reduced-motion-safe: everything visible, checkmark
+   drawn, confetti hidden. All motion lives inside the
+   prefers-reduced-motion: no-preference media query below.
+   ══════════════════════════════════════════════════════════════════ */
+
+.wc-check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.wc-ring {
+  opacity: 0;
+}
+.wc-sparkle {
+  display: inline-block;
+}
+.wc-ping {
+  opacity: 0;
+}
+.wc-cta-halo {
+  opacity: 0.22;
+}
+
+/* Keynote word masks — descender-safe (g, p don't clip) */
+.wc-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.wc-word {
+  display: inline-block;
+}
+
+.wc-confetti-piece {
+  position: absolute;
+  top: -14px;
+  left: var(--wc-left);
+  width: var(--wc-w);
+  height: var(--wc-h);
+  border-radius: var(--wc-r);
+  background: var(--wc-color);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.wc-header-gradient {
+  background: linear-gradient(120deg, #ede9fe 0%, #f4f1ff 28%, #e6e0ff 55%, #efeaff 80%, #ede9fe 100%);
+  background-size: 220% 220%;
+  background-position: 0% 50%;
+}
+
+.wc-grad-text {
+  background: linear-gradient(100deg, #4d2fb0 10%, #7c5ce0 55%, #9b7bf0 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.wc-cta {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 24px -8px rgba(77, 47, 176, 0.5);
+}
+.wc-cta:hover {
+  box-shadow: 0 10px 28px -8px rgba(77, 47, 176, 0.65);
+}
+.wc-cta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-160%) skewX(-16deg);
+  pointer-events: none;
+}
+
+@keyframes wc-backdrop-in {
+  from { opacity: 0; }
+}
+@keyframes wc-card-spring {
+  0%   { opacity: 0; transform: scale(0.9) translateY(28px); }
+  55%  { opacity: 1; transform: scale(1.04) translateY(-6px); }
+  78%  { transform: scale(0.985) translateY(2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes wc-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes wc-pop {
+  0%   { opacity: 0; transform: scale(0.6) translateY(10px); }
+  70%  { opacity: 1; transform: scale(1.07) translateY(-2px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes wc-badge-pop {
+  0%   { opacity: 0; transform: scale(0) rotate(-30deg); }
+  65%  { opacity: 1; transform: scale(1.18) rotate(4deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes wc-check-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes wc-ring-pulse {
+  0%   { opacity: 0.5; transform: scale(0.9); }
+  100% { opacity: 0; transform: scale(2); }
+}
+@keyframes wc-confetti-fall {
+  0%   { opacity: 0; transform: translate3d(0, -14px, 0) rotate(0deg); }
+  10%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--wc-drift), var(--wc-fall), 0) rotate(var(--wc-spin)); }
+}
+@keyframes wc-gradient-pan {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
+}
+@keyframes wc-sparkle-twinkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+  50%      { transform: scale(1.25) rotate(20deg); opacity: 1; }
+}
+@keyframes wc-shimmer {
+  to { transform: translateX(320%) skewX(-16deg); }
+}
+@keyframes wc-word-up {
+  to { transform: translateY(0); }
+}
+@keyframes wc-ping-pulse {
+  0%       { transform: scale(1); opacity: 0.7; }
+  70%, 100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes wc-halo-breathe {
+  0%, 100% { opacity: 0.22; }
+  50%      { opacity: 0.5; }
+}
+
+/* Motion only for users who haven't opted out */
+@media (prefers-reduced-motion: no-preference) {
+  .wc-backdrop {
+    animation: wc-backdrop-in 0.4s ease-out both;
+  }
+  .wc-card {
+    animation: wc-card-spring 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+  }
+  .wc-rise {
+    animation: wc-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .wc-pop {
+    animation: wc-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .wc-badge {
+    animation: wc-badge-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s both;
+  }
+  .wc-check {
+    stroke-dashoffset: 1;
+    animation: wc-check-draw 0.5s cubic-bezier(0.65, 0, 0.35, 1) 0.65s both;
+  }
+  .wc-ring {
+    animation: wc-ring-pulse 1.5s ease-out 0.8s 3;
+  }
+  .wc-confetti-piece {
+    animation: wc-confetti-fall var(--wc-duration) cubic-bezier(0.25, 0.46, 0.45, 0.94) var(--wc-delay) both;
+  }
+  /* two gentle passes, then rests — not an infinite loop */
+  .wc-header-gradient {
+    animation: wc-gradient-pan 9s ease-in-out 2;
+  }
+  .wc-sparkle {
+    animation: wc-sparkle-twinkle 2.8s ease-in-out 1.2s infinite;
+  }
+  .wc-cta::after {
+    animation: wc-shimmer 1.6s ease-in-out 1.5s 2;
+  }
+  /* headline words rise out of their masks (delay set inline per word) */
+  .wc-word {
+    transform: translateY(115%);
+    animation: wc-word-up 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .wc-ping {
+    animation: wc-ping-pulse 2s cubic-bezier(0, 0, 0.2, 1) 1.4s infinite;
+  }
+  /* halo takes over after the shimmer sweeps finish */
+  .wc-cta-halo {
+    animation: wc-halo-breathe 3s ease-in-out 3.2s infinite;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   Chat plan-builder widget — "live receipt" (wcp-)
+   Base states are reduced-motion-safe: spinner rings render static,
+   final checkmarks are pre-drawn, and decorative layers (sparkles,
+   pulse ring, sweeps, mid-build flips) stay hidden. All motion lives
+   inside the prefers-reduced-motion: no-preference block below.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* gradient-border jewel wrapper — muted while building, powers up on ready */
+.wcp-card {
+  border-radius: 16px;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgba(77, 47, 176, 0.28),
+    rgba(155, 123, 240, 0.16) 45%,
+    rgba(77, 47, 176, 0.28)
+  );
+}
+.wcp-card-ready {
+  background: linear-gradient(135deg, #4d2fb0, #9b7bf0 45%, #7c5ce0 80%, #4d2fb0);
+  box-shadow: 0 10px 30px rgba(77, 47, 176, 0.18);
+}
+.wcp-inner {
+  border-radius: 15px;
+}
+
+.wcp-check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.wcp-header-band {
+  background: linear-gradient(120deg, #ede9fe 0%, #f4f1ff 30%, #e6e0ff 62%, #efeaff 100%);
+}
+.wcp-grad-text {
+  background: linear-gradient(100deg, #4d2fb0 10%, #7c5ce0 55%, #9b7bf0 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.wcp-spinner {
+  display: inline-block;
+  border: 2px solid rgba(77, 47, 176, 0.16);
+  border-top-color: #4d2fb0;
+  border-radius: 9999px;
+}
+.wcp-core {
+  box-shadow: 0 0 10px rgba(124, 92, 224, 0.7);
+}
+.wcp-skel {
+  background: linear-gradient(90deg, #ede9fe, #e6e0ff);
+}
+.wcp-card-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -45%;
+  width: 45%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.65) 50%, transparent);
+  transform: skewX(-14deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+/* decorative layers — revealed only by the motion timeline below */
+.wcp-ring,
+.wcp-sparkle,
+.wcp-sweep,
+.wcp-task-flip,
+.wcp-task-chip {
+  opacity: 0;
+}
+
+.wcp-cta {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 22px -8px rgba(77, 47, 176, 0.55);
+}
+.wcp-cta:hover {
+  box-shadow: 0 10px 26px -8px rgba(77, 47, 176, 0.7);
+}
+.wcp-cta::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-160%) skewX(-16deg);
+  pointer-events: none;
+}
+
+@keyframes wcp-rotate {
+  to { transform: rotate(360deg); }
+}
+@keyframes wcp-core-pulse {
+  0%, 100% { transform: scale(0.8); opacity: 0.7; }
+  50%      { transform: scale(1.15); opacity: 1; }
+}
+@keyframes wcp-check-draw {
+  from { stroke-dashoffset: 1; }
+  to   { stroke-dashoffset: 0; }
+}
+@keyframes wcp-badge-pop {
+  0%   { opacity: 0; transform: scale(0) rotate(-25deg); }
+  65%  { opacity: 1; transform: scale(1.16) rotate(3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes wcp-scale-out {
+  to { opacity: 0; transform: scale(0.4); }
+}
+@keyframes wcp-fade-out {
+  to { opacity: 0; }
+}
+@keyframes wcp-skel-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+@keyframes wcp-ring-pulse {
+  0%   { opacity: 0.55; transform: scale(0.9); }
+  100% { opacity: 0; transform: scale(2.1); }
+}
+@keyframes wcp-sparkle-pop {
+  0%   { opacity: 0; transform: scale(0) rotate(0deg); }
+  40%  { opacity: 1; transform: scale(1.2) rotate(18deg); }
+  100% { opacity: 0; transform: scale(0.3) rotate(32deg); }
+}
+@keyframes wcp-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes wcp-pop {
+  0%   { opacity: 0; transform: scale(0.6); }
+  70%  { opacity: 1; transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes wcp-card-pop {
+  from { transform: scale(0.985); }
+  to   { transform: scale(1); }
+}
+@keyframes wcp-sweep {
+  0%        { transform: translateX(-120%) skewX(-14deg); }
+  60%, 100% { transform: translateX(380%) skewX(-14deg); }
+}
+@keyframes wcp-card-sweep-move {
+  0%   { transform: translateX(0) skewX(-14deg); opacity: 0; }
+  12%  { opacity: 1; }
+  100% { transform: translateX(340%) skewX(-14deg); opacity: 0; }
+}
+@keyframes wcp-cta-shine {
+  to { transform: translateX(320%) skewX(-16deg); }
+}
+@keyframes wcp-dot-pulse {
+  0%, 100% { opacity: 0.25; }
+  50%      { opacity: 1; }
+}
+
+/* Motion only for users who haven't opted out */
+@media (prefers-reduced-motion: no-preference) {
+  .wcp-dial {
+    animation: wcp-rotate 7s linear infinite;
+    transform-origin: center;
+  }
+  .wcp-core {
+    animation: wcp-core-pulse 1.4s ease-in-out infinite;
+  }
+  .wcp-spinner {
+    animation: wcp-rotate 0.9s linear infinite;
+  }
+  .wcp-dot {
+    animation: wcp-dot-pulse 1.2s ease-in-out var(--wcp-d, 0s) infinite;
+  }
+  .wcp-sweep {
+    opacity: 1;
+    animation: wcp-sweep 2.4s ease-in-out 0.4s infinite;
+  }
+  /* live-receipt rows: spinner + skeleton hand off to badge + value chip
+     on a pure-CSS delay timeline (--wcp-d = 0.9s / 1.8s / 2.7s) */
+  .wcp-task-wait {
+    animation: wcp-scale-out 0.28s ease-in var(--wcp-d, 0s) both;
+  }
+  .wcp-task-skel {
+    animation:
+      wcp-skel-pulse 1.3s ease-in-out infinite,
+      wcp-fade-out 0.25s ease-out var(--wcp-d, 0s) both;
+  }
+  .wcp-task-flip {
+    animation: wcp-badge-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) var(--wcp-d, 0s) both;
+  }
+  .wcp-task-check {
+    stroke-dashoffset: 1;
+    animation: wcp-check-draw 0.35s cubic-bezier(0.65, 0, 0.35, 1) calc(var(--wcp-d, 0s) + 0.12s) both;
+  }
+  .wcp-task-chip {
+    animation: wcp-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--wcp-d, 0s) + 0.08s) both;
+  }
+  /* the "Plan ready" moment */
+  .wcp-card-ready {
+    animation: wcp-card-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .wcp-card-sweep {
+    animation: wcp-card-sweep-move 1.1s ease-in-out 0.45s 1 both;
+  }
+  .wcp-hero-badge {
+    animation: wcp-badge-pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .wcp-hero-check {
+    stroke-dashoffset: 1;
+    animation: wcp-check-draw 0.4s cubic-bezier(0.65, 0, 0.35, 1) 0.2s both;
+  }
+  .wcp-ring {
+    animation: wcp-ring-pulse 1.3s ease-out 0.3s 2;
+  }
+  .wcp-sparkle {
+    animation: wcp-sparkle-pop 1s cubic-bezier(0.34, 1.56, 0.64, 1) var(--wcp-d, 0s) both;
+  }
+  .wcp-rise {
+    animation: wcp-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) var(--wcp-d, 0s) both;
+  }
+  .wcp-pop {
+    animation: wcp-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) var(--wcp-d, 0s) both;
+  }
+  /* one shimmer sweep across the CTA once it lands */
+  .wcp-cta::after {
+    animation: wcp-cta-shine 1.5s ease-in-out 1s 1;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CAMPAIGNS — shared with the MoonTech mobile app so both clients
+   render the same signature marks: the gradient keyline and the 80%
+   unlock line.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* Signature gradient keyline (bar fills, phase stepper) */
+.keyline-grad {
+  background: linear-gradient(90deg, #4D2FB0 0%, #9B7BF0 55%, #F4A8D8 100%);
+}
+
+/* The 80% unlock line — the phased business model as one mark.
+   Not crossed: a grey pin standing ahead of the fill.
+   Crossed:     a white cut through the keyline gradient. */
+.unlock-notch {
+  position: absolute;
+  top: 50%;
+  left: 80%;
+  height: 10px;
+  width: 2px;
+  transform: translate(-50%, -50%);
+  border-radius: 9999px;
+  background: #c9c6d6;
+  pointer-events: none;
+}
+.unlock-notch--crossed {
+  background: #ffffff;
+  box-shadow: 0 0 0 0.5px rgba(25, 18, 52, 0.14);
+}
+
+@keyframes bar-reveal {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar-fill {
+    transform-origin: left center;
+    animation: bar-reveal 0.8s cubic-bezier(0.22, 1, 0.36, 1) var(--bd, 0.25s) both;
+  }
+}
+
+/* Legibility guard for white type over photography — the review stage */
+.ad-shadow { text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95); }
+
+@keyframes toast-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .undo-toast { animation: toast-up 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+}
+
+/* OTP digit box */
+.otp-box {
+  height: 52px;
+  width: 100%;
+  border-radius: 10px;
+  border: 1.5px solid #e5e7eb;
+  background: #fff;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1e1b4b;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.otp-box:focus {
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+}
+.otp-box.filled {
+  border-color: #a5b4fc;
+  background: #eef2ff;
+}
+.otp-box.error {
+  border-color: #f87171;
+  box-shadow: 0 0 0 3px rgba(248,113,113,0.12);
+}
