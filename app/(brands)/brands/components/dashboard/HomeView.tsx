@@ -148,7 +148,7 @@ export function LivePhaseCard({ live, onOpen }: { live: Phase; onOpen?: () => vo
 
 /** The live phase's own days, drawn small, and dashed on to its last day at the current pace. Its series, not an
     account history: the caption says which. */
-function Spark({ phase, onPace }: { phase: Phase; onPace: number }) {
+export function Spark({ phase, onPace }: { phase: Phase; onPace: number }) {
   const pts = revenueSeries(phase);
   if (pts.length < 2) return null;
   const W = 360, H = 76;

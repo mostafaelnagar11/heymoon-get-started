@@ -12,17 +12,19 @@
  *
  * The scene is authored at a fixed size and scaled to fit above the tagline, so nothing shifts at any width. */
 import { useEffect, useRef, useState } from "react";
-import { Check, Images, Lightning, Sparkle } from "@phosphor-icons/react";
-import { GuaranteeRing, TileHead } from "../dashboard/HomeView";
+import { Check, Lightning, Sparkle, TrendUp } from "@phosphor-icons/react";
+import { GuaranteeRing, Spark, TileHead } from "../dashboard/HomeView";
 import { ADS, PHASES, fmtUSD, phasePct, phaseTitle } from "../../lib/mock/campaigns";
 import { CREATORS } from "../../lib/mock/creators";
+import { leadMoves } from "../../lib/agent/moves";
 import { PHASE_BUDGETS, PHASE_MULTIPLES } from "../../lib/agent/tools";
 
 const DESIGN_W = 960;
 const DESIGN_H = 860;
 
 const live = PHASES.find((p) => p.status === "live")!;
-const waiting = ADS.filter((a) => a.state === "waiting");
+const sales = PHASES.filter((p) => p.status === "live" || p.status === "ended" || p.status === "queued").reduce((n, p) => n + p.rev, 0);
+const onPace = leadMoves({ phase: live, ads: ADS, activity: [] }).onPace;
 
 /* The three phases as the brand chat draws them (components/PlanCard.tsx, Ladder): one step per phase, rising,
    each led by the sales it guarantees, with its budget and multiple under. The figures are tools.ts's, the same for
@@ -87,12 +89,12 @@ export function ShowcasePanel() {
     const el = frameRef.current;
     if (!el) return;
     /* The scene owns the top of the panel; the tagline owns the bottom. */
-    const TAGLINE = 230;
+    const TAGLINE = 250;
     const update = () => {
       const k = Math.min((el.clientWidth - 40) / DESIGN_W, (el.clientHeight - TAGLINE - 40) / DESIGN_H, 1.2);
       setScale(k);
       /* The scene and the tagline are one block, centred together, so a tall panel has no hole between them. */
-      const block = DESIGN_H * k + 36 + (TAGLINE - 60);
+      const block = DESIGN_H * k + 36 + (TAGLINE - 90);
       const t = Math.max(24, (el.clientHeight - block) / 2);
       setTop(t);
       setTagTop(t + DESIGN_H * k + 36);
@@ -220,26 +222,15 @@ export function ShowcasePanel() {
             <PhaseLadder />
           </Place>
 
-          {/* BOTTOM LEFT — drafts the creators sent in. */}
+          {/* BOTTOM LEFT — the dashboard's "Sales to date" tile: the money, and the running phase's days. */}
           <Place className="left-[10px] top-[616px] z-10 w-[300px]" tilt={1.5}>
-            <section className="glass p-5">
-              <div className="flex items-center justify-between">
-                <TileHead icon={Images} label="Drafts waiting" />
-                <span className="text-meta font-semibold text-brand">Review</span>
-              </div>
+            <section className="glass flex flex-col p-5">
+              <TileHead icon={TrendUp} label="Sales to date" />
               <p className="mt-2 flex items-baseline gap-2">
-                <span className="num text-[32px] font-bold tracking-[-0.03em] text-ink">{waiting.length}</span>
-                <span className="text-body text-ink-faint">{waiting.filter((a) => a.compliance.verdict !== "hold").length} on brief</span>
+                <span className="num text-[32px] font-bold tracking-[-0.03em] text-ink">{fmtUSD(sales)}</span>
+                <span className="text-body text-ink-faint">all phases</span>
               </p>
-              <div className="mt-3 grid grid-cols-4 gap-2">
-                {waiting.slice(0, 3).map((a) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={a.id} src={a.img} alt="" className="aspect-[3/4] w-full rounded-[12px] object-cover" />
-                ))}
-                <span className="grid aspect-[3/4] place-items-center rounded-[12px] bg-lilac text-[15px] font-semibold text-brand">
-                  +{Math.max(waiting.length - 3, 0)}
-                </span>
-              </div>
+              <Spark phase={live} onPace={onPace} />
             </section>
           </Place>
 
@@ -260,8 +251,8 @@ export function ShowcasePanel() {
         </div>
 
         <div className={`absolute left-10 right-10 ${tagTop === null ? "bottom-12" : ""}`} style={tagTop === null ? undefined : { top: tagTop }}>
-          <h2 className="text-[36px] font-semibold leading-[1.12] tracking-[-0.03em] text-ink">
-            Your creator campaigns,<br />run with <span className="text-brand">HeyMoon</span>.
+          <h2 className="text-[clamp(22px,2.7vw,36px)] font-semibold leading-[1.12] tracking-[-0.03em] text-ink">
+            A campaign in fifteen seconds.<br />Sales, guaranteed.<br />AI, operated.
           </h2>
           <p className="mt-3 text-[16px] leading-snug text-ink-60">Plan, launch and follow every campaign in one place.</p>
         </div>

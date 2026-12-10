@@ -1,9 +1,7 @@
 "use client";
 
 /* The get-started form, built from HeyMoon's own sign-in (components/SignInSheet.tsx): the same wordmark, type,
- * field, pill button, six boxes under a countdown and demo code. What differs is the page around it and one field:
- * this screen also asks for the brand's website, because it is the first thing a brand does here rather than a
- * step inside the conversation, and HeyMoon needs the store to find the brand.
+ * field, pill button, six boxes under a countdown and demo code. Only the work email is asked for.
  *
  * As in the sheet, a WORK email: any company domain, personal providers refused with the reason. */
 import { useEffect, useRef, useState } from "react";
@@ -22,11 +20,8 @@ const demoCodeFor = (email: string) =>
 
 const mmss = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
-const looksLikeSite = (v: string) => /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(v.trim());
-
-export function GetStartedForm({ onVerified }: { onVerified: (email: string, website: string) => void }) {
+export function GetStartedForm({ onVerified }: { onVerified: (email: string) => void }) {
   const [step, setStep] = useState<"details" | "code">("details");
-  const [website, setWebsite] = useState("");
   const [email, setEmail] = useState("");
   const [checked, setChecked] = useState(false);
   const [digits, setDigits] = useState<string[]>(Array(LEN).fill(""));
@@ -40,7 +35,7 @@ export function GetStartedForm({ onVerified }: { onVerified: (email: string, web
   const expired = left <= 0;
   const shown = email.trim().toLowerCase();
   const personal = looksLikeEmail(email) && isPersonal(email);
-  const ready = looksLikeSite(website) && looksLikeEmail(email) && !personal;
+  const ready = looksLikeEmail(email) && !personal;
 
   useEffect(() => {
     if (step !== "code") return;
@@ -78,7 +73,7 @@ export function GetStartedForm({ onVerified }: { onVerified: (email: string, web
         return;
       }
       signIn({ firstName: "", lastName: "", email: shown }, Date.now());
-      onVerified(shown, website.trim());
+      onVerified(shown);
     }, 700);
   };
 
@@ -123,27 +118,10 @@ export function GetStartedForm({ onVerified }: { onVerified: (email: string, web
       <div className="animate-fade-in">
         <Wordmark size="lg" />
         <h1 className="mt-6 text-[24px] font-semibold tracking-[-0.03em] text-ink">Sign in to your dashboard</h1>
-        <p className="mt-1.5 text-body text-ink-soft">Your store and your work email. HeyMoon emails a code to confirm it is you.</p>
+        <p className="mt-1.5 text-body text-ink-soft">Your work email. HeyMoon emails a code to confirm it is you.</p>
 
         <form onSubmit={(e) => { e.preventDefault(); sendCode(); }} noValidate className="mt-6">
-          <label htmlFor="gs-website" className={label}>Store website</label>
-          <input
-            id="gs-website"
-            type="text"
-            dir="ltr"
-            inputMode="url"
-            autoComplete="url"
-            spellCheck={false}
-            autoFocus
-            value={website}
-            onChange={(e) => setWebsite(e.target.value)}
-            placeholder="yourstore.com"
-            aria-describedby="gs-website-note"
-            className={`${field} border-black/[0.1] focus:border-ink/25`}
-          />
-          <p id="gs-website-note" className="mt-1.5 text-meta leading-4 text-ink-faint">HeyMoon reads it to find your brand.</p>
-
-          <label htmlFor="gs-email" className={`${label} mt-4`}>Work email</label>
+          <label htmlFor="gs-email" className={label}>Work email</label>
           <input
             id="gs-email"
             type="email"
@@ -151,6 +129,7 @@ export function GetStartedForm({ onVerified }: { onVerified: (email: string, web
             inputMode="email"
             autoComplete="email"
             spellCheck={false}
+            autoFocus
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             onBlur={() => setChecked(true)}
