@@ -10,7 +10,9 @@
  * The figures are the running demo's (lib/mock/campaigns.ts: Phase 2 at 84% of $4,000, Phase 3 ready), so what a
  * brand sees here is what it lands on after signing in.
  *
- * The scene is authored at a fixed size and scaled to fit above the tagline, so nothing shifts at any width. */
+ * The scene is authored at DESIGN_W × DESIGN_H and fills the panel above the tagline, whatever the panel's shape:
+ * on a tall, narrow panel the cards grow (the side columns tuck in towards the ad, down to MIN_W) and then spread
+ * down the extra height (up to MAX_STRETCH), rather than sitting small with empty bands above and below. */
 import { useEffect, useRef, useState } from "react";
 import { Check, Lightning, Sparkle, TrendUp } from "@phosphor-icons/react";
 import { GuaranteeRing, Spark, TileHead } from "../dashboard/HomeView";
@@ -21,6 +23,11 @@ import { PHASE_BUDGETS, PHASE_MULTIPLES } from "../../lib/agent/tools";
 
 const DESIGN_W = 960;
 const DESIGN_H = 860;
+/* The narrowest the scene may get before the cards shrink instead: the side columns then overlap the ad by ~80px. */
+const MIN_W = 840;
+/* The most the scene may be stretched down a tall panel; past this it is centred with the tagline instead. Any
+   more and the bolt on the ad's corner slides down onto the wave on the live post. */
+const MAX_STRETCH = 1.2;
 
 const live = PHASES.find((p) => p.status === "live")!;
 const sales = PHASES.filter((p) => p.status === "live" || p.status === "ended" || p.status === "queued").reduce((n, p) => n + p.rev, 0);
@@ -64,48 +71,67 @@ function PhaseLadder() {
   );
 }
 
-function Place({ className = "", tilt = 0, children }: { className?: string; tilt?: number; children: React.ReactNode }) {
+function Place({ className = "", top, tilt = 0, children }: { className?: string; top: number; tilt?: number; children: React.ReactNode }) {
   return (
-    <div className={`absolute ${className}`} style={tilt ? { transform: `rotate(${tilt}deg)` } : undefined}>
+    <div className={`absolute ${className}`} style={{ top, transform: tilt ? `rotate(${tilt}deg)` : undefined }}>
       {children}
     </div>
   );
 }
 
-function Emoji({ src, className }: { src: string; className: string }) {
+function Emoji({ src, className, top }: { src: string; className: string; top: number }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt="" className={`absolute h-[78px] w-[78px] ${className}`} />;
+  return <img src={src} alt="" className={`absolute h-[78px] w-[78px] ${className}`} style={{ top }} />;
 }
 
 const mediaShadow = "shadow-[0_30px_60px_-30px_rgba(40,20,90,0.55)] ring-1 ring-white/70";
 
 export function ShowcasePanel() {
   const frameRef = useRef<HTMLDivElement>(null);
+  const tagRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
+  const [canvas, setCanvas] = useState({ w: DESIGN_W, h: DESIGN_H });
   const [top, setTop] = useState(44);
   const [tagTop, setTagTop] = useState<number | null>(null);
 
   useEffect(() => {
     const el = frameRef.current;
-    if (!el) return;
+    const tag = tagRef.current;
+    if (!el || !tag) return;
     /* The scene owns the top of the panel; the tagline owns the bottom. */
-    const TAGLINE = 250;
+    const PAD = 28;
+    const GAP = 32;
     const update = () => {
-      const k = Math.min((el.clientWidth - 40) / DESIGN_W, (el.clientHeight - TAGLINE - 40) / DESIGN_H, 1.2);
+      const tagH = tag.offsetHeight;
+      const availW = el.clientWidth - 40;
+      const availH = el.clientHeight - PAD * 2 - GAP - tagH;
+      if (availW <= 0 || availH <= 0) return;
+      /* As large as the cards go with the canvas still MIN_W wide and DESIGN_H tall. */
+      const k = Math.min(availW / MIN_W, availH / DESIGN_H, 1.2);
+      /* The canvas then takes whatever room is left: narrower than the design on a narrow panel, taller on a tall one. */
+      const w = Math.min(availW / k, DESIGN_W);
+      const h = Math.min(availH / k, DESIGN_H * MAX_STRETCH);
       setScale(k);
-      /* The scene and the tagline are one block, centred together, so a tall panel has no hole between them. */
-      const block = DESIGN_H * k + 36 + (TAGLINE - 90);
-      const t = Math.max(24, (el.clientHeight - block) / 2);
+      setCanvas({ w, h });
+      /* The scene and the tagline are one block, centred together, so a very tall panel has no hole between them. */
+      const block = h * k + GAP + tagH;
+      const t = Math.max(PAD, (el.clientHeight - block) / 2);
       setTop(t);
-      setTagTop(t + DESIGN_H * k + 36);
+      setTagTop(t + h * k + GAP);
     };
     update();
     const ro = new ResizeObserver(update);
     ro.observe(el);
+    ro.observe(tag);
     return () => ro.disconnect();
   }, []);
 
   const pct = phasePct(live) ?? 0;
+
+  /* Where a card authored at design `y`, `h` tall, sits once the canvas is stretched: its centre keeps its share of
+     the height, its size does not change. An emoji rides on its card: `ride` is its design offset from the card's top. */
+  const fy = canvas.h / DESIGN_H;
+  const at = (y: number, h: number, ride = 0) => (y + h / 2) * fy - h / 2 + ride;
 
   return (
     <div className="relative hidden bg-white p-4 lg:block lg:flex-1" aria-hidden>
@@ -118,10 +144,10 @@ export function ShowcasePanel() {
 
         <div
           className="pointer-events-none absolute left-1/2 origin-top"
-          style={{ top, width: DESIGN_W, height: DESIGN_H, transform: `translateX(-50%) scale(${scale})` }}
+          style={{ top, width: canvas.w, height: canvas.h, transform: `translateX(-50%) scale(${scale})` }}
         >
           {/* LEFT — a creator posting, and what HeyMoon did about it. */}
-          <Place className="left-[58px] top-[30px] z-0 w-[200px]" tilt={-8}>
+          <Place className="left-[58px] z-0 w-[200px]" top={at(30, 280)} tilt={-8}>
             <div className={`overflow-hidden rounded-[22px] ${mediaShadow}`}>
               <div className="relative h-[280px] bg-cover bg-center" style={{ backgroundImage: "url('/image-1781751940205 1@3x.png')" }}>
                 <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
@@ -136,9 +162,9 @@ export function ShowcasePanel() {
               </div>
             </div>
           </Place>
-          <Emoji src="/emojis/Hi.png" className="left-[214px] top-[214px] z-20" />
+          <Emoji src="/emojis/Hi.png" className="left-[214px] z-20" top={at(30, 280, 184)} />
 
-          <Place className="left-[34px] top-[372px] z-20 w-[330px]" tilt={-2.5}>
+          <Place className="left-[34px] z-20 w-[330px]" top={at(372, 176)} tilt={-2.5}>
             <section className="glass p-5">
               <p className="flex items-center gap-2 text-body font-semibold text-ink">
                 <Sparkle size={15} weight="fill" className="text-brand" /> Last 3 days
@@ -163,7 +189,7 @@ export function ShowcasePanel() {
           </Place>
 
           {/* CENTRE — the live ad. */}
-          <Place className="left-[340px] top-[120px] z-10 w-[276px]" tilt={3}>
+          <Place className="left-[calc(50%-140px)] z-10 w-[276px]" top={at(120, 530)} tilt={3}>
             <div className={`overflow-hidden rounded-[28px] ${mediaShadow}`}>
               <div className="relative h-[530px] bg-cover bg-center" style={{ backgroundImage: "url('/Ad Details.png')" }}>
                 <div className="absolute inset-0 grid place-items-center">
@@ -180,10 +206,10 @@ export function ShowcasePanel() {
               </div>
             </div>
           </Place>
-          <Emoji src="/emojis/Bolt_2.png" className="left-[300px] top-[150px] z-20" />
+          <Emoji src="/emojis/Bolt_2.png" className="left-[calc(50%-180px)] z-20" top={at(120, 530, -30)} />
 
           {/* RIGHT — what it is worth. */}
-          <Place className="right-[14px] top-[40px] z-20 w-[352px]" tilt={-1.5}>
+          <Place className="right-[14px] z-20 w-[352px]" top={at(40, 185)} tilt={-1.5}>
             <section className="glass p-5">
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-orchid">
                 {phaseTitle(live.phaseNo)} · {live.guaranteedRoas}× guaranteed
@@ -203,7 +229,7 @@ export function ShowcasePanel() {
             </section>
           </Place>
 
-          <Place className="right-[24px] top-[300px] z-0 w-[250px]" tilt={6}>
+          <Place className="right-[24px] z-0 w-[250px]" top={at(300, 250)} tilt={6}>
             <div className={`overflow-hidden rounded-[20px] ${mediaShadow}`}>
               <div className="relative h-[250px]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -216,14 +242,14 @@ export function ShowcasePanel() {
               </div>
             </div>
           </Place>
-          <Emoji src="/emojis/Cool.png" className="right-[2px] top-[512px] z-20" />
+          <Emoji src="/emojis/Cool.png" className="right-[2px] z-20" top={at(300, 250, 212)} />
 
-          <Place className="right-0 top-[590px] z-20 w-[352px]" tilt={1.5}>
+          <Place className="right-0 z-20 w-[352px]" top={at(590, 178)} tilt={1.5}>
             <PhaseLadder />
           </Place>
 
           {/* BOTTOM LEFT — the dashboard's "Sales to date" tile: the money, and the running phase's days. */}
-          <Place className="left-[10px] top-[616px] z-10 w-[300px]" tilt={1.5}>
+          <Place className="left-[10px] z-10 w-[300px]" top={at(616, 244)} tilt={1.5}>
             <section className="glass flex flex-col p-5">
               <TileHead icon={TrendUp} label="Sales to date" />
               <p className="mt-2 flex items-baseline gap-2">
@@ -234,7 +260,7 @@ export function ShowcasePanel() {
             </section>
           </Place>
 
-          <Place className="left-[336px] top-[742px] z-20" tilt={-3}>
+          <Place className="left-[calc(50%-144px)] z-20" top={at(742, 56)} tilt={-3}>
             <section className="glass flex items-center gap-3 rounded-pill py-2.5 pe-5 ps-3">
               <span className="flex -space-x-2.5">
                 {CREATORS.slice(0, 4).map((c) => (
@@ -250,7 +276,7 @@ export function ShowcasePanel() {
           </Place>
         </div>
 
-        <div className={`absolute left-10 right-10 ${tagTop === null ? "bottom-12" : ""}`} style={tagTop === null ? undefined : { top: tagTop }}>
+        <div ref={tagRef} className={`absolute left-10 right-10 ${tagTop === null ? "bottom-12" : ""}`} style={tagTop === null ? undefined : { top: tagTop }}>
           <h2 className="text-[clamp(22px,2.7vw,36px)] font-semibold leading-[1.12] tracking-[-0.03em] text-ink">
             A campaign in fifteen seconds.<br />Sales, guaranteed.<br />AI, operated.
           </h2>
